@@ -17,7 +17,8 @@ declaradas (Firebase, Mixpanel), mas só compila as dos módulos usados.
   sem repetidos: a tela recebe os dados do banco por valor, nunca o objeto do SwiftData),
   e os blocos de cache de dado do servidor (`KeyedResource`, `PagedResource`, `SessionCache`, `SessionCaches`, com
   `Loadable`/`LoadStatus`).
-- `CoreKitNavigation`: `Coordinator` (push, sheet, tela cheia; empilhar o destino que já está no topo não faz nada),
+- `CoreKitNavigation`: `Coordinator` (push, sheet, tela cheia; empilhar o destino que já está no topo não faz nada; uma
+  rota devolve um valor a quem a abriu com `navigate(to:onResult:)` e `finish(with:)`),
   `NavigationHost`, `RouteLink` (linha com o chevron nativo que passa pelas regras do coordinator),
   `Navigator` (a navegação inteira: a pilha de baixo e uma pilha por aba ou seção, criada sob demanda; `open` leva um
   destino ou uma URL à pilha certa, segura links até o app estar pronto) com `NavigationTab`,
@@ -58,7 +59,8 @@ declaradas (Firebase, Mixpanel), mas só compila as dos módulos usados.
   `Views/`). Roda também num pacote de macOS do app (`swift test`, sem compilar o app), para caber num hook de poucos
   segundos. Quem importa o `CoreKitTesting` continua vendo os dois tipos.
 
-Só no iOS: `ReloadNotifier`, `NavigationDiagnostics`, a barra de abas escondida no push, a
+Só no iOS: `ReloadNotifier`, `NavigationDiagnostics`, a rota que devolve resultado (`finish(with:)`, até o gêmeo do CoreKit-Android), a barra de abas
+escondida no push, a
 validade da assinatura dentro de `EntitlementKind`, `AsyncStream.observing` (no Android, o `Flow` do Room mapeado
 para o estado da tela com `stateInScreen`), `eventually`, `waitUntil` e `holdsThroughout` (no Android, `runTest` e o `MainDispatcherRule`) e
 `ArchitectureCheck` (entra no CoreKit-Android quando houver um app Android no mesmo padrão).

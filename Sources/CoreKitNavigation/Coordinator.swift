@@ -22,18 +22,40 @@ public final class Coordinator<D: NavigableDestination> {
 
     // MARK: - State
 
-    var path: [NavigationStep<D>] = []
+    // A result handler lives while its screen is open: each slot drops the ones whose screen just closed.
+    var path: [NavigationStep<D>] = [] {
+        didSet { forgetClosedHandlers() }
+    }
 
-    public internal(set) var sheetDestination: D?
+    public internal(set) var sheetDestination: D? {
+        didSet { forgetClosedHandlers() }
+    }
 
-    public internal(set) var fullCoverDestination: D?
+    public internal(set) var fullCoverDestination: D? {
+        didSet { forgetClosedHandlers() }
+    }
 
     /// Offered every push (and every destination of `replaceAll`) before it lands on this stack.
     /// A container that shows some destinations elsewhere returns true to take one, and nothing
     /// is pushed: an iPad list/detail split puts the item beside its list, deep links included.
     @ObservationIgnored public var pushInterceptor: (@MainActor (D) -> Bool)?
 
+    /// Who receives what a destination hands back with `finish(with:)`, by the destination it was opened as.
+    @ObservationIgnored private var resultHandlers: [D: @MainActor (Any) -> Bool] = [:]
+
+    /// The coordinator that opened this one's host as a sheet or a cover, and the destination it opened: a screen in
+    /// that host finishes through it.
+    @ObservationIgnored private weak var opener: Coordinator<D>?
+
+    @ObservationIgnored private var presentedDestination: D?
+
     public init() {}
+
+    /// The coordinator of a sheet's or a cover's own host, so `finish(with:)` reaches the screen that opened it.
+    init(presentedBy opener: Coordinator<D>, as destination: D) {
+        self.opener = opener
+        self.presentedDestination = destination
+    }
 
     // MARK: - Reading
 
@@ -66,6 +88,72 @@ public final class Coordinator<D: NavigableDestination> {
     ///
     /// Without a `type`, the destination's own `presentation` (push unless it says otherwise).
     public func navigate(to destination: D, type: NavigationType? = nil) {
+        show(destination, type: type)
+    }
+
+    /// Shows `destination` like `navigate(to:type:)`, and hands `onResult` what it delivers with `finish(with:)`: a
+    /// picker that returns the chosen client to the form. A route is a value and can't carry the closure, so the
+    /// coordinator keeps it, tied to that destination. Closing it without finishing (a sheet swiped away, back) calls
+    /// nothing, and the handler is dropped.
+    public func navigate<R>(
+        to destination: D,
+        type: NavigationType? = nil,
+        onResult: @escaping @MainActor (R) -> Void
+    ) {
+        resultHandlers[destination] = { value in
+            guard let result = value as? R else { return false }
+
+            onResult(result)
+
+            return true
+        }
+
+        show(destination, type: type)
+
+        // A push the interceptor took (or that never landed) leaves nothing on this stack to finish from.
+        forgetClosedHandlers()
+    }
+
+    /// Hands `result` to whoever opened the screen on top with `onResult`, then closes it: the cover or the sheet, else
+    /// the pushed screen; from inside a sheet's own host, the sheet. Runs once (a double tap delivers once). Without a
+    /// handler, or with a value of another type, nothing happens and the screen stays.
+    public func finish<R>(with result: R) {
+        if let cover = fullCoverDestination, let handler = resultHandlers[cover] {
+            deliver(result, to: handler, of: cover) { self.fullCoverDestination = nil }
+        } else if let sheet = sheetDestination, let handler = resultHandlers[sheet] {
+            deliver(result, to: handler, of: sheet) { self.sheetDestination = nil }
+        } else if let top = path.last?.destination, let handler = resultHandlers[top] {
+            deliver(result, to: handler, of: top) { self.path.removeLast() }
+        } else if let opener, let presentedDestination {
+            opener.finishPresented(presentedDestination, with: result)
+        }
+    }
+
+    private func finishPresented<R>(_ destination: D, with result: R) {
+        guard let handler = resultHandlers[destination] else { return }
+
+        if fullCoverDestination == destination {
+            deliver(result, to: handler, of: destination) { self.fullCoverDestination = nil }
+        } else if sheetDestination == destination {
+            deliver(result, to: handler, of: destination) { self.sheetDestination = nil }
+        }
+    }
+
+    private func deliver<R>(_ result: R, to handler: @MainActor (Any) -> Bool, of destination: D, close: () -> Void) {
+        guard handler(result) else { return }
+
+        close()
+    }
+
+    /// A handler lives while its destination is on screen; one closed in any way (swiped away, popped by back, a stack
+    /// replaced by a deep link) is dropped as it closes, so the same route back later never reaches the old caller.
+    private func forgetClosedHandlers() {
+        let open = Set([sheetDestination, fullCoverDestination].compactMap { $0 } + path.map(\.destination))
+
+        resultHandlers = resultHandlers.filter { open.contains($0.key) }
+    }
+
+    private func show(_ destination: D, type: NavigationType?) {
         switch type ?? destination.presentation {
         case .push:
             push(NavigationStep(destination: destination))

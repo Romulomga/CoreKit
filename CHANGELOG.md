@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.28 - 2026-11-29
+
+- `CoreKitNavigation`: uma rota pode devolver um valor a quem a abriu. `Coordinator.navigate(to:type:onResult:)` guarda
+  o `onResult` ligado àquela rota (a rota é um valor `Hashable` e não carrega a closure), e a tela aberta chama
+  `finish(with:)`, que entrega o valor e fecha a capa, a folha ou o push. Uma folha com host próprio entrega a quem a
+  abriu (o coordinator dela sabe quem foi). Entrega uma vez só; fechar sem escolher (arrastar, voltar, link que troca a
+  pilha) não chama ninguém e esquece o handler na hora, para a mesma rota aberta de novo nunca chegar ao chamador
+  antigo; um valor de outro tipo não é entregue e a tela fica. Antes, um seletor (cliente, item, assinatura, recorte de
+  logo) ficava como `.sheet` local com closure, fora da navegação: sem nome de rota para o analytics e o Crashlytics.
+  Decisão do dono, 29/11, para o ReciboJa. O CoreKit-Android ganha o gêmeo por conceito numa sessão de lá.
+
 ## 0.1.25 - 2026-11-25
 
 - `CoreKitNetwork`: `OfflineNetworkMonitor`, um `NetworkMonitoring` que sempre diz "sem rede", para a flag de debug

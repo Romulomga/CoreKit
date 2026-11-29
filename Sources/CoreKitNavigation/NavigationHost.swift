@@ -108,7 +108,14 @@ public struct NavigationHost<D: NavigableDestination, Content: View>: View {
         if destination.isStandalone {
             viewBuilder(destination)
         } else {
-            NavigationHost(destination, tint: tint, tabBarBehavior: .untouched, viewBuilder: viewBuilder)
+            // Its own coordinator remembers who opened it, so `finish(with:)` from inside reaches that screen.
+            NavigationHost(
+                destination,
+                tint: tint,
+                coordinator: Coordinator<D>(presentedBy: coordinator, as: destination),
+                tabBarBehavior: .untouched,
+                viewBuilder: viewBuilder
+            )
         }
     }
 
