@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.1.29 - 2026-12-04
+
+- `CoreKitAnalytics`: `SessionRecorder` (`start()`/`stop()`) e `NoopSessionRecorder`. A gravação de sessão: o app diz
+  quando um trecho merece ser assistido (um cadastro, um checkout), o motor sabe gravar, e as telas nunca veem o SDK.
+- `CoreKitMixpanel`: `AnalyticsEngine.mixpanelWithReplay(token:flushInterval:screenEvent:replayOverMobileData:maskAllText:)`
+  devolve o motor e o gravador (`MixpanelReplaySetup`). `MPSessionReplay` com `recordingSessionsPercent = 0` (nunca grava
+  sozinho); `start()` grava o trecho inteiro, `stop()` para; `wifiOnly = !replayOverMobileData` (padrão: só Wi-Fi).
+  `maskAllText` (padrão `true`) cobre todo texto, imagem, web e mapa; `false` deixa o texto fixo aparecer e o app
+  esconde o dado da pessoa com `.sessionReplaySensitive()` (por baixo, `mpReplaySensitive(true)`). Sem token, o gravador
+  é o `NoopSessionRecorder`; num build que não coleta, ele nunca recebe o SDK. A chave do usuário desligada não grava e
+  para o que gravava; religada, espera o próximo `start()`. Todo `identify` e `reset` passa o `distinct_id` que fica
+  depois à gravação, que não acompanha o Mixpanel sozinha.
+- **Mixpanel Swift 7** (`from: 7.2.0`, era 6.6.1) e `mixpanel-ios-session-replay-package` 2.1.0: o replay 2.x pede o
+  `mixpanel-swift-common` 2.x, que só o Mixpanel 7 usa (decisão do dono, 04/12). O app que atualiza o CoreKit leva o
+  Mixpanel 7; a API que o CoreKit usa não mudou.
+- `CoreKitTesting`: `RecordingSessionRecorder` (as chamadas `start`/`stop` em ordem).
+- Gêmeo do CoreKit-Android 0.1.20 (`SessionRecorder`, `MixpanelMonitoring.startWithReplay`, `RecordingSessionRecorder`).
+  Só do Android: o `Modifier` do Compose.
+
 ## 0.1.28 - 2026-11-29
 
 - `CoreKitNavigation`: uma rota pode devolver um valor a quem a abriu. `Coordinator.navigate(to:type:onResult:)` guarda

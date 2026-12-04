@@ -30,7 +30,8 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/firebase/firebase-ios-sdk", from: "12.15.0"),
-        .package(url: "https://github.com/mixpanel/mixpanel-swift", from: "6.6.1"),
+        .package(url: "https://github.com/mixpanel/mixpanel-swift", from: "7.2.0"),
+        .package(url: "https://github.com/mixpanel/mixpanel-ios-session-replay-package", from: "2.1.0"),
     ],
     targets: [
         .target(name: "CoreKit"),
@@ -49,6 +50,7 @@ let package = Package(
             dependencies: [
                 "CoreKitAnalytics",
                 .product(name: "Mixpanel", package: "mixpanel-swift"),
+                .product(name: "MixpanelSessionReplay", package: "mixpanel-ios-session-replay-package"),
             ]
         ),
         .target(name: "CoreKitStore"),
@@ -71,7 +73,14 @@ let package = Package(
                 .product(name: "FirebaseCore", package: "firebase-ios-sdk"),
             ]
         ),
-        .testTarget(name: "CoreKitMixpanelTests", dependencies: ["CoreKitMixpanel"]),
+        .testTarget(
+            name: "CoreKitMixpanelTests",
+            dependencies: [
+                "CoreKitMixpanel",
+                "CoreKitAnalytics",
+                .product(name: "MixpanelSessionReplay", package: "mixpanel-ios-session-replay-package"),
+            ]
+        ),
         .testTarget(name: "CoreKitStoreTests", dependencies: ["CoreKitStore", "CoreKitTesting"]),
         .testTarget(name: "CoreKitReviewTests", dependencies: ["CoreKitReview"]),
         .testTarget(name: "CoreKitSyncTests", dependencies: ["CoreKitSync", "CoreKitTesting"]),

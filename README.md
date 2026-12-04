@@ -28,9 +28,15 @@ declaradas (Firebase, Mixpanel), mas só compila as dos módulos usados.
   `AnalyticsClient` (com `setUserID` para app com conta, `setUserProperties` com tipo e `setUserProfile` para o perfil do Mixpanel, `setCrashKey` e `addBreadcrumb` para o relatório de falha;
   nunca e-mail, nome nem o que o usuário digitou), `AnalyticsValue`, `CollectionPolicy.storeBuildsOnly` (debug nunca coleta, salvo com
   `--analytics-debug`; `--uitests` nunca), `trackScreen`. Erro registrado leva só domínio e código, nunca a mensagem.
+  `SessionRecorder` e `NoopSessionRecorder` (gravação de sessão; o motor que grava é o do Mixpanel).
 - `CoreKitFirebase`: motor `.firebase(options:)`, Analytics + Crashlytics sem IDFA. Não configura o Firebase de novo
   se o app já configurou.
 - `CoreKitMixpanel`: motor `.mixpanel(token:)` (gêmeo do módulo `mixpanel` do CoreKit-Android).
+  Gravação de sessão (0.1.29): `.mixpanelWithReplay(token:replayOverMobileData:maskAllText:)` devolve o motor e um
+  `SessionRecorder` (`start()`/`stop()`) que o app chama só no trecho que quer assistir. Nunca grava sozinho, segue a
+  política, a chave do usuário (desligada, nada grava; desligar no meio para; religar espera o próximo `start()`) e a
+  identidade do Mixpanel. `maskAllText: false` mostra o texto fixo da tela; o dado da pessoa leva
+  `.sessionReplaySensitive()`, para o app nunca importar o SDK. Mixpanel Swift 7 e o pacote de replay 2.x.
 - `CoreKitStore`: `ProStore` (StoreKit 2) com `EntitlementState` (`unknown`/`free`/`pro`), o último direito
   confirmado guardado em `EntitlementMemory`, catálogo com falha parcial, `restore` que diz se a loja confirmou.
 - `CoreKitReview`: `ReviewGate` (uma vez por versão, intervalo opcional) e `reviewRequest(for:gate:)`.

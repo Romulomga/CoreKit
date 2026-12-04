@@ -25,24 +25,37 @@ extension AnalyticsEngine {
                 return nil
             }
 
-            let mixpanel = Mixpanel.initialize(token: token, trackAutomaticEvents: true, flushInterval: flushInterval)
-
-            // The opt-out persists on the device: a user who switched collection off and back on
-            // in an earlier launch would otherwise stay silent.
-            if mixpanel.hasOptedOutTracking() {
-                mixpanel.optInTracking()
-            }
+            startMixpanel(token: token, flushInterval: flushInterval)
 
             return MixpanelAnalyticsClient(screenEvent: screenEvent)
         } setCollectionEnabled: { enabled in
-            let mixpanel = Mixpanel.mainInstance()
-
-            if enabled {
-                mixpanel.optInTracking()
-            } else {
-                mixpanel.optOutTracking()
-            }
+            setMixpanelCollection(enabled)
         }
+    }
+}
+
+/// Sets the SDK up, shared by `mixpanel(token:)` and `mixpanelWithReplay(token:)`.
+@discardableResult
+func startMixpanel(token: String, flushInterval: Double) -> MixpanelInstance {
+    let mixpanel = Mixpanel.initialize(token: token, trackAutomaticEvents: true, flushInterval: flushInterval)
+
+    // The opt-out persists on the device: a user who switched collection off and back on
+    // in an earlier launch would otherwise stay silent.
+    if mixpanel.hasOptedOutTracking() {
+        mixpanel.optInTracking()
+    }
+
+    return mixpanel
+}
+
+/// The user's switch on the SDK's own collection (it persists on the device).
+func setMixpanelCollection(_ enabled: Bool) {
+    let mixpanel = Mixpanel.mainInstance()
+
+    if enabled {
+        mixpanel.optInTracking()
+    } else {
+        mixpanel.optOutTracking()
     }
 }
 
@@ -50,6 +63,13 @@ extension AnalyticsEngine {
 /// of keeping it: `MixpanelInstance` isn't `Sendable`, and the SDK guards its own state.
 struct MixpanelAnalyticsClient: AnalyticsClient {
     let screenEvent: MixpanelScreenEvent
+    /// The `distinct_id` after each `setUserID`: the session recording gets it (it doesn't follow Mixpanel by itself).
+    var onIdentityChange: (@Sendable (String) -> Void)?
+
+    init(screenEvent: MixpanelScreenEvent, onIdentityChange: (@Sendable (String) -> Void)? = nil) {
+        self.screenEvent = screenEvent
+        self.onIdentityChange = onIdentityChange
+    }
 
     func log(_ name: String, parameters: [String: AnalyticsValue]) {
         Mixpanel.mainInstance().track(event: name, properties: parameters.mapValues(Self.property))
@@ -88,13 +108,13 @@ struct MixpanelAnalyticsClient: AnalyticsClient {
     /// `identify` merges the anonymous events of this device into the user; `reset` on sign-out starts
     /// a new anonymous id, so the next person on the device isn't counted as the last one.
     func setUserID(_ id: String?) {
-        let mixpanel = Mixpanel.mainInstance()
-
-        if let id {
-            mixpanel.identify(distinctId: id)
-        } else {
-            mixpanel.reset()
-        }
+        applyUserID(
+            id,
+            identify: { Mixpanel.mainInstance().identify(distinctId: $0, completion: $1) },
+            reset: { Mixpanel.mainInstance().reset(completion: $0) },
+            distinctID: { Mixpanel.mainInstance().distinctId },
+            onIdentityChange: onIdentityChange ?? { _ in }
+        )
     }
 
     /// Mixpanel's revenue lives on the people profile, which needs an identified user; no app sells
