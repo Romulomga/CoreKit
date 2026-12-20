@@ -23,7 +23,9 @@ declaradas (Firebase, Mixpanel), mas só compila as dos módulos usados.
   `Navigator` (a navegação inteira: a pilha de baixo e uma pilha por aba ou seção, criada sob demanda; `open` leva um
   destino ou uma URL à pilha certa, segura links até o app estar pronto) com `NavigationTab`,
   `TabNavigation`/`TabNavigationRoot`, `ReloadNotifier`/`onReload`, `NavigationDiagnostics`.
-- `CoreKitAnalytics`: `Analytics.start(engines:policy:)`, `Analytics.shared` (repassa a todos os motores),
+- `CoreKitAnalytics`: `Analytics.start(engines:policy:distributionProperty:)` (com os motores ligados, grava a
+  propriedade de usuário `distribution`: `app_store`, `testflight` ou `xcode`, para tirar o sandbox do TestFlight da
+  receita; `nil` não manda), `Distribution`, `Analytics.shared` (repassa a todos os motores),
   `Analytics.setCollectionEnabled(_:)` (a chave "Enviar estatísticas" do usuário, todos os motores de uma vez),
   `AnalyticsClient` (com `setUserID` para app com conta, `setUserProperties` com tipo e `setUserProfile` para o perfil do Mixpanel, `setCrashKey` e `addBreadcrumb` para o relatório de falha;
   nunca e-mail, nome nem o que o usuário digitou), `AnalyticsValue`, `CollectionPolicy.storeBuildsOnly` (debug nunca coleta, salvo com

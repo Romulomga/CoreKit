@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.30 - 2026-12-20
+
+- `CoreKitAnalytics`: `Analytics.start(engines:policy:distributionProperty:)` grava, assim que os motores ligam, a
+  propriedade de usuário `distribution` (`app_store` | `testflight` | `xcode`), lida do `AppTransaction` do StoreKit
+  (`production`, `sandbox`, `xcode`). O TestFlight roda o binário da loja, então a política deixa coletar, mas o
+  StoreKit dele é o sandbox: renovações aceleradas e compras de teste chegavam à receita como vendas (no ReciboJa, o
+  aparelho de um testador fez a receita de novembro parecer seis vezes maior). Marcado, todo relatório o deixa de fora,
+  inclusive os eventos automáticos do Firebase (`app_store_subscription_renew`). Sem resposta do StoreKit, a
+  propriedade fica como o último lançamento deixou, nunca um chute. O nome é parâmetro (padrão `distribution`); `nil`
+  não manda. Com a chave do usuário desligada, espera ela ligar. Novo `Distribution` público.
+- O app registra `distribution` no GA4 como dimensão personalizada de **escopo de usuário**.
+- Só do iOS por enquanto: o conceito no CoreKit-Android (faixa de teste da Play, compras de testador) fica para a
+  avaliação de lá.
+
 ## 0.1.29 - 2026-12-04
 
 - `CoreKitAnalytics`: `SessionRecorder` (`start()`/`stop()`) e `NoopSessionRecorder`. A gravação de sessão: o app diz

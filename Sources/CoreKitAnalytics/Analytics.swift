@@ -20,10 +20,24 @@ public enum Analytics {
     /// Sets the engines up when the policy collects, and only then: an SDK that is never set up
     /// sends nothing, while turning collection off after setting it up came too late (the launch
     /// events were already out). The first call wins; a second is ignored.
+    ///
+    /// Once the engines run, `distributionProperty` (a user property) says where the binary came from
+    /// (`app_store`, `testflight`, `xcode`), so the sandbox purchases and renewals of a TestFlight
+    /// build can be left out of the revenue. `nil` doesn't send it.
     @MainActor
-    public static func start(engines: [AnalyticsEngine], policy: CollectionPolicy) {
-        hub.start(engines: engines, policy: policy, launch: .current)
+    public static func start(
+        engines: [AnalyticsEngine],
+        policy: CollectionPolicy,
+        distributionProperty: String? = defaultDistributionProperty
+    ) {
+        let distribution = distributionProperty.map { name in
+            DistributionReport(propertyName: name, resolve: Distribution.current)
+        }
+
+        hub.start(engines: engines, policy: policy, launch: .current, distribution: distribution)
     }
+
+    public static let defaultDistributionProperty = "distribution"
 
     /// The user's switch ("Enviar estatísticas"), every engine at once. Call it at launch with the
     /// saved choice, before `start`: off, no engine is set up, so nothing leaves the device, not even
@@ -38,6 +52,12 @@ public enum Analytics {
     /// Whether some engine is collecting in this process, for a call the app makes straight to an
     /// SDK (an identity `CoreKit` doesn't model): calling an SDK that was never set up can trap.
     public static var isCollecting: Bool { hub.isCollecting }
+}
+
+/// The user property that carries the `Distribution`, and how to read it (a test passes its own).
+struct DistributionReport: Sendable {
+    var propertyName: String
+    var resolve: @Sendable () async -> Distribution?
 }
 
 package let analyticsLog = Logger(subsystem: Bundle.main.bundleIdentifier ?? "CoreKit", category: "Analytics")
@@ -70,6 +90,9 @@ final class AnalyticsHub: AnalyticsClient {
     /// The allowed engines were asked to start, once; one without a key is not asked again.
     private nonisolated(unsafe) var didStartEngines = false
 
+    /// Where the binary came from, told to the engines once they start.
+    private nonisolated(unsafe) var distributionReport: DistributionReport?
+
     /// Every call goes to the started engines while the user's switch is on, and nowhere otherwise.
     private var clients: [any AnalyticsClient] {
         state.withLock { $0.isEnabled ? $0.clients : [] }
@@ -78,7 +101,12 @@ final class AnalyticsHub: AnalyticsClient {
     var isCollecting: Bool { !clients.isEmpty }
 
     @MainActor
-    func start(engines: [AnalyticsEngine], policy: CollectionPolicy, launch: LaunchContext) {
+    func start(
+        engines: [AnalyticsEngine],
+        policy: CollectionPolicy,
+        launch: LaunchContext,
+        distribution: DistributionReport? = nil
+    ) {
         let wasStarted = state.withLock { state in
             defer { state.isStarted = true }
 
@@ -98,6 +126,7 @@ final class AnalyticsHub: AnalyticsClient {
         }
 
         allowedEngines = engines
+        distributionReport = distribution
 
         guard state.withLock({ $0.isEnabled }) else {
             engines.forEach { $0.stayOff() }
@@ -132,6 +161,14 @@ final class AnalyticsHub: AnalyticsClient {
         }
 
         if let userID { started.forEach { $0.setUserID(userID) } }
+
+        if let report = distributionReport, !started.isEmpty {
+            Task { [self] in
+                guard let distribution = await report.resolve() else { return }
+
+                setUserProperty(distribution.rawValue, forName: report.propertyName)
+            }
+        }
 
         let startedCount = started.count
         let allowedCount = allowedEngines.count
