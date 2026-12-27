@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.31 - 2026-12-26
+
+Backup por arquivo e lembretes, que três apps tinham cada um o seu (decisão do dono, 26/12). Tudo é acréscimo; os apps que
+já têm a própria versão mudam quando quiserem, cada um na sua sessão.
+
+- `CoreKitBackup` (módulo novo): `BackupWriter`, `BackupReader`, `BackupManifest`, `BackupEntry`, `BackupLimits`,
+  `BackupReadError` e `BackupFileName`. Um zip comum, que o Android lê e grava igual, com as fotos em arquivos (nos apps,
+  base64 dentro de um JSON só). Gravado com nome provisório e renomeado inteiro; uma foto que falta não derruba o backup e
+  volta na lista do que ficou de fora. O manifesto é a primeira entrada, sem compressão, para um arquivo cortado ainda dizer
+  de quem era. O leitor e o gravador de zip são daqui, sobre o `Compression` e o `zlib` do sistema: até 4 GB, conferindo
+  soma, tamanho declarado, nomes e repetidos. Lê também o que o Finder e o app Arquivos comprimem de novo.
+- `CoreKitReminders` (módulo novo): `ReminderScheduler` (`replaceAll(with:)`, `permission()`, `requestPermission()`),
+  `ReminderScheduling`, `Reminder`, `ReminderTime`, `ReminderPermission` e `ReminderTap`. Duas trocas que se cruzam não
+  misturam as listas: a segunda espera a primeira.
+- `CoreKitTesting`: `RecordingReminderScheduler`.
+- Gêmeos no CoreKit-Android 0.1.23. Só do iOS: o limite de 64 pendentes, `requestPermission()` e `ReminderTime`. Só do
+  Android: `permissionAnswered` (lá o pedido do sistema é da tela), os canais e o receptor.
+
 ## 0.1.30 - 2026-12-20
 
 - `CoreKitAnalytics`: `Analytics.start(engines:policy:distributionProperty:)` grava, assim que os motores ligam, a

@@ -58,7 +58,16 @@ declaradas (Firebase, Mixpanel), mas só compila as dos módulos usados.
   recusa que segura as mudanças seguintes do registro, leitura que não pisa em envio pendente (`ConflictPolicy`), o
   estado para a tela (`SyncStatus`) e `reset()` no logout. `BackgroundSync` registra o segundo plano só quando o
   `Info.plist` tem as duas chaves (sem elas, registrar derrubaria o app).
-- `CoreKitTesting`: `RecordingAnalyticsClient`, `FakeStoreGateway`, `FakeEntitlementMemory`, `eventually` (espera,
+- `CoreKitBackup`: o arquivo de backup, sem conhecer os dados do app: um zip comum com um `BackupManifest` (formato,
+  versão, data), que uma plataforma grava e a outra lê. `BackupWriter` grava inteiro ou não grava, e diz que arquivo ficou
+  de fora; `BackupReader` lê de uma cópia própria, confere tudo e separa "não é um backup", "é de uma versão mais nova" e
+  "está danificado" (`BackupReadError`), inclusive num arquivo cortado no caminho; `BackupLimits` e `BackupFileName`. O
+  leitor de zip é daqui (o iOS não tem um público), sem dependência nova. O que vai dentro, e como somar ao que já existe,
+  é do app.
+- `CoreKitReminders`: notificações locais a partir de uma lista só: o app entrega todo lembrete que quer
+  (`ReminderScheduler.replaceAll(with:)`), e nada do antigo sobra. Agenda os 60 mais próximos (o sistema guarda 64 e
+  descarta o resto calado), em hora de parede (`ReminderTime`); `ReminderPermission` e `ReminderTap` (o que a pessoa tocou).
+- `CoreKitTesting`: `RecordingAnalyticsClient`, `RecordingReminderScheduler`, `FakeStoreGateway`, `FakeEntitlementMemory`, `eventually` (espera,
   sem travar o main actor, o que chega à ViewModel por um fluxo; o prazo conta voltas do main actor, não o relógio,
   para não estourar quando as suítes rodam em paralelo), `waitUntil` (espera e falha no lugar quando não chega) e
   `holdsThroughout` (para "isso não acontece"), sobre o `eventually`, e reexporta o `CoreKitArchitecture`.

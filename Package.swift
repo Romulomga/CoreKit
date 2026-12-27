@@ -25,6 +25,8 @@ let package = Package(
         .library(name: "CoreKitPersistence", targets: ["CoreKitPersistence"]),
         .library(name: "CoreKitNetwork", targets: ["CoreKitNetwork"]),
         .library(name: "CoreKitSync", targets: ["CoreKitSync"]),
+        .library(name: "CoreKitBackup", targets: ["CoreKitBackup"]),
+        .library(name: "CoreKitReminders", targets: ["CoreKitReminders"]),
         .library(name: "CoreKitTesting", targets: ["CoreKitTesting"]),
         .library(name: "CoreKitArchitecture", targets: ["CoreKitArchitecture"]),
     ],
@@ -58,7 +60,9 @@ let package = Package(
         .target(name: "CoreKitPersistence"),
         .target(name: "CoreKitNetwork"),
         .target(name: "CoreKitSync"),
-        .target(name: "CoreKitTesting", dependencies: ["CoreKitAnalytics", "CoreKitStore", "CoreKitArchitecture"]),
+        .target(name: "CoreKitBackup"),
+        .target(name: "CoreKitReminders"),
+        .target(name: "CoreKitTesting", dependencies: ["CoreKitAnalytics", "CoreKitStore", "CoreKitReminders", "CoreKitArchitecture"]),
         // Foundation only, iOS and macOS: an app's architecture tests can live in a macOS package.
         .target(name: "CoreKitArchitecture"),
 
@@ -84,6 +88,9 @@ let package = Package(
         .testTarget(name: "CoreKitStoreTests", dependencies: ["CoreKitStore", "CoreKitTesting"]),
         .testTarget(name: "CoreKitReviewTests", dependencies: ["CoreKitReview"]),
         .testTarget(name: "CoreKitSyncTests", dependencies: ["CoreKitSync", "CoreKitTesting"]),
+        // The fixtures are backups written by the Android twin and by the `zip` command.
+        .testTarget(name: "CoreKitBackupTests", dependencies: ["CoreKitBackup"], resources: [.copy("Fixtures")]),
+        .testTarget(name: "CoreKitRemindersTests", dependencies: ["CoreKitReminders", "CoreKitTesting"]),
         .testTarget(name: "CoreKitPersistenceTests", dependencies: ["CoreKitPersistence"]),
         .testTarget(name: "CoreKitNetworkTests", dependencies: ["CoreKitNetwork"]),
         .testTarget(name: "CoreKitTestingTests", dependencies: ["CoreKitTesting"]),

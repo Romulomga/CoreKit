@@ -31,6 +31,11 @@ on DSKit.
   - `CoreKitReview`: when to ask for a review (`ReviewGate`); WHEN in the journey stays in the app.
   - `CoreKitPersistence`: opening the SwiftData store as healthy or degraded, never deleting or replacing the file.
     The recovery screen stays in each app (its copy and support contact are the app's).
+  - `CoreKitBackup`: the backup file (a zip with a manifest), written whole or not at all, and read trusting nothing.
+    What goes in it and how a restore merges stay in the app. `from-android.zip` in the tests is a real file from the
+    Android twin: change the format on both sides in the same round.
+  - `CoreKitReminders`: local notifications from one list, replaced whole. What to remind, when and in which words stay
+    in the app. Both since 2026-12-26 (owner): three apps had their own.
   - `CoreKitTesting`: fakes shared by the apps' tests.
 - **Distribution**: SwiftPM by URL, apps pin `minorVersion` (never `exactVersion`), like DSKit. Never a local path.
 - **Firebase version**: the range lives here (`from: 12.15.0`); bumping Firebase in the apps is a CoreKit release.
