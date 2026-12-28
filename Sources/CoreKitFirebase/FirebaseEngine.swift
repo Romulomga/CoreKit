@@ -15,8 +15,11 @@ public enum FirebasePlist: Sendable {
 
 extension AnalyticsEngine {
     /// Firebase Analytics + Crashlytics, without the advertising id: the module links
-    /// `FirebaseAnalytics` and never `FirebaseAnalyticsIdentitySupport`, so there is no ATT prompt.
-    /// The twin of CoreKit-Android's `FirebaseMonitoring.start`.
+    /// `FirebaseAnalyticsCore`, so there is no ATT prompt. (`FirebaseAnalytics`, the product, brings
+    /// along what reads the id.) The measurement of Google Ads conversions stays out with it: an app
+    /// that advertises there adds `google-ads-on-device-conversion-ios-sdk` itself.
+    /// The twin of CoreKit-Android's `FirebaseMonitoring.start`, where the app takes the id's
+    /// permissions out of its own manifest.
     ///
     /// Firebase is set up only when the policy collects. If the app already set it up (for Remote
     /// Config), it is not set up again, which would raise; such an app must do it before

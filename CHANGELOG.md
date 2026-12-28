@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.32 - 2026-12-28
+
+- `CoreKitFirebase` liga o `FirebaseAnalyticsCore` no lugar do `FirebaseAnalytics`. O módulo é o mesmo e nada muda no código do
+  app, mas o produto antigo do Firebase 12 levava junto o `GoogleAppMeasurementIdentitySupport`, que lê o identificador de
+  publicidade: a documentação daqui dizia que ele ficava de fora, e não ficava. Sem o pedido de rastreamento (ATT), o iPhone já
+  não entregava o número.
+- Sai também a medição de conversão do Google Ads no aparelho (`GoogleAdsOnDeviceConversion`), que o produto antigo trazia. Um
+  app que anuncia no Google Ads acrescenta o pacote `google-ads-on-device-conversion-ios-sdk` por conta própria.
+- No CoreKit-Android nada muda: lá é o app que retira a permissão `AD_ID` do manifesto dele.
+
 ## 0.1.31 - 2026-12-26
 
 Backup por arquivo e lembretes, que três apps tinham cada um o seu (decisão do dono, 26/12). Tudo é acréscimo; os apps que

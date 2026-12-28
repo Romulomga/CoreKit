@@ -43,7 +43,8 @@ let package = Package(
             name: "CoreKitFirebase",
             dependencies: [
                 "CoreKitAnalytics",
-                .product(name: "FirebaseAnalytics", package: "firebase-ios-sdk"),
+                // The same module as `FirebaseAnalytics`, without what reads the advertising id.
+                .product(name: "FirebaseAnalyticsCore", package: "firebase-ios-sdk"),
                 .product(name: "FirebaseCrashlytics", package: "firebase-ios-sdk"),
             ]
         ),

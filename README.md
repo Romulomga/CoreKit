@@ -31,7 +31,8 @@ declaradas (Firebase, Mixpanel), mas só compila as dos módulos usados.
   nunca e-mail, nome nem o que o usuário digitou), `AnalyticsValue`, `CollectionPolicy.storeBuildsOnly` (debug nunca coleta, salvo com
   `--analytics-debug`; `--uitests` nunca), `trackScreen`. Erro registrado leva só domínio e código, nunca a mensagem.
   `SessionRecorder` e `NoopSessionRecorder` (gravação de sessão; o motor que grava é o do Mixpanel).
-- `CoreKitFirebase`: motor `.firebase(options:)`, Analytics + Crashlytics sem IDFA. Não configura o Firebase de novo
+- `CoreKitFirebase`: motor `.firebase(options:)`, Analytics + Crashlytics sem IDFA (`FirebaseAnalyticsCore`; a medição de
+  conversão do Google Ads também fica de fora, e o app que anuncia lá acrescenta o pacote dela). Não configura o Firebase de novo
   se o app já configurou.
 - `CoreKitMixpanel`: motor `.mixpanel(token:)` (gêmeo do módulo `mixpanel` do CoreKit-Android).
   Gravação de sessão (0.1.29): `.mixpanelWithReplay(token:replayOverMobileData:maskAllText:)` devolve o motor e um
