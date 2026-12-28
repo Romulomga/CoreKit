@@ -12,6 +12,9 @@
   fecharia o formulário espera no `heldLink` e abre quando ele fecha, salvo ou não; o que só empilha por cima abre na hora.
   Convive com o `holdLinks(until:)`, a espera que é do app. Quem não usa não muda. Só do iOS: no Android o link abre por cima, e
   o formulário continua na pilha.
+- `CoreKitNavigation`: um link que troca de aba fecha também a folha ou a tela cheia da aba que estava à vista. Antes só fechava
+  as da aba de destino, e a outra continuava por cima: o link parecia não fazer nada. Muda sozinho em quem usa o
+  `Navigator.open`. Só do iOS: no Android a folha é uma entrada da pilha da aba dela.
 - `CoreKitReminders`: `ReminderTap(id:category:link:)` público, para o app testar o que faz com um toque. Gêmeo: o do
   CoreKit-Android já é uma `data class`.
 

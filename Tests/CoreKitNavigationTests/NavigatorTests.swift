@@ -109,6 +109,20 @@ import Testing
         await waitUntil { home.destinations == [.detail(2)] }
     }
 
+    /// The sheet of the tab being left stayed over the one that came up: the link looked like it did nothing.
+    @Test(arguments: [NavigationType.sheet, .fullScreenCover])
+    func aModalOnTheTabInSightClosesForALinkToAnother(type: NavigationType) async {
+        let navigator = Navigator<TabRoute>(tab: .home)
+        let inbox = navigator.coordinator(for: .inbox)
+        navigator.coordinator(for: .home).navigate(to: .detail(1), type: type)
+
+        navigator.open(.conversation(2))
+
+        #expect(navigator.isAtRoot(.home), "it goes at once")
+        #expect(navigator.selection == .inbox)
+        await waitUntil { inbox.destinations == [.conversation(2)] }
+    }
+
     @Test func aURLOpensItsRouteAndAnUnknownOneIsLeftToTheApp() async throws {
         let navigator = Navigator<TabRoute>(tab: .inbox)
         let home = navigator.coordinator(for: .home)

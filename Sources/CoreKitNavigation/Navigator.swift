@@ -102,7 +102,7 @@ public final class Navigator<D: NavigableDestination> {
     /// Shows `destination` from anywhere. A route without a tab goes on the bottom stack, or on the selected tab's
     /// stack when it `opensOnSelectedTab`. A tab's route is selected and its stack goes to the route: the tab itself pops to its root, the screen already on top stays, a route
     /// that `replacesStack` replaces the stack, anything else is shown the way it says (`presentation`: pushed, or as a
-    /// sheet or cover, as the app shows it). A sheet or cover open on that stack is closed first, and after that or after a tab
+    /// sheet or cover, as the app shows it). A sheet or cover open on that stack, or on the tab in sight, is closed first, and after that or after a tab
     /// switch the new route waits for the next turn, so the two changes don't land in one frame (the push was lost). A route without a tab goes on the bottom
     /// stack, also the way it says.
     ///
@@ -130,13 +130,19 @@ public final class Navigator<D: NavigableDestination> {
             hold(nil, forForm: false)
         }
 
-        let switchesTab = tabs.selection != tab
-        tabs.switch(to: tab)
-
         let stack = coordinator(for: tab)
-        let hadModal = stack.sheetDestination != nil || stack.fullCoverDestination != nil
-        stack.dismissSheet()
-        stack.dismissFullCover()
+        let switchesTab = tabs.selection != tab
+
+        // Also over the tab being left: what is over it covers them all, and would hide the one that comes up.
+        let covered = [coordinator(for: tabs.selection), stack]
+        let hadModal = covered.contains { $0.sheetDestination != nil || $0.fullCoverDestination != nil }
+
+        for tabStack in covered {
+            tabStack.dismissSheet()
+            tabStack.dismissFullCover()
+        }
+
+        tabs.switch(to: tab)
 
         let land: @MainActor () -> Void = {
             if destination == tab {
