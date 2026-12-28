@@ -33,6 +33,8 @@ public struct Reminder: Sendable, Hashable {
 
 /// A time on the wall clock, with no time zone: a reminder for 9:00 rings at 9:00 wherever the person is. The
 /// `LocalDateTime` of CoreKit-Android's `Reminder`.
+///
+/// The day is Gregorian whatever the calendar of the phone: 2027 is 2027 in Thailand too, where the phone shows 2570.
 public struct ReminderTime: Sendable, Hashable, Comparable {
     public let year: Int
     public let month: Int
@@ -48,9 +50,9 @@ public struct ReminderTime: Sendable, Hashable, Comparable {
         self.minute = minute
     }
 
-    /// What the clock shows at `date` in the calendar's time zone.
+    /// What the clock shows at `date` in the calendar's time zone; nothing else of the calendar counts.
     public init(_ date: Date, calendar: Calendar = .current) {
-        let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        let parts = Calendar.gregorian(in: calendar.timeZone).dateComponents([.year, .month, .day, .hour, .minute], from: date)
 
         self.init(
             year: parts.year ?? 0,
@@ -67,8 +69,30 @@ public struct ReminderTime: Sendable, Hashable, Comparable {
 
     private var parts: [Int] { [year, month, day, hour, minute] }
 
-    var dateComponents: DateComponents {
-        DateComponents(year: year, month: month, day: day, hour: hour, minute: minute)
+    /// What the system matches. It reads the day in the calendar of the phone, where a Gregorian 2027 was long past, and never rang, or
+    /// centuries away. So the day goes in that calendar, without saying which: a calendar carries a time zone, and the reminder would ring at
+    /// the 9:00 of where it was scheduled.
+    func dateComponents(on phone: Calendar) -> DateComponents {
+        var parts = DateComponents(year: year, month: month, day: day, hour: 12)
+
+        // By noon: where the clocks go forward at midnight, that day has none.
+        if let noon = Calendar.gregorian(in: phone.timeZone).date(from: parts) {
+            parts = phone.dateComponents([.year, .month, .day], from: noon)
+        }
+
+        parts.hour = hour
+        parts.minute = minute
+
+        return parts
+    }
+}
+
+private extension Calendar {
+    static func gregorian(in timeZone: TimeZone) -> Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+
+        return calendar
     }
 }
 

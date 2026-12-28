@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.33 - 2026-12-28
+
+- `CoreKitReminders`: um lembrete tocava no dia errado, ou nunca, num aparelho com outro calendário. O sistema lê o ano no
+  calendário do aparelho: no budista e no hebraico, 2027 já tinha passado; no japonês, virava 4045. Agora o dia do
+  `ReminderTime` é sempre o gregoriano, também em `ReminderTime(_:calendar:)`, de onde só o fuso conta, e o lembrete é agendado
+  com o mesmo dia no calendário do aparelho. Quem já passava `ReminderTime` num calendário próprio por causa disso volta a
+  passar o dia comum. Só do iOS: no Android, `LocalDateTime` é sempre ISO.
+
 ## 0.1.32 - 2026-12-28
 
 - `CoreKitFirebase` liga o `FirebaseAnalyticsCore` no lugar do `FirebaseAnalytics`. O módulo é o mesmo e nada muda no código do

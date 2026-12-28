@@ -150,6 +150,35 @@ struct ReminderSchedulerTests {
         #expect(ReminderTime(instant, calendar: saoPaulo) == ReminderTime(year: 2026, month: 12, day: 26, hour: 22, minute: 30))
     }
 
+    /// The year of a phone in Thailand is 2569: compared with a reminder for 2027, today was already past it.
+    @Test func aTimeIsGregorianWhateverTheCalendarOfThePhone() throws {
+        let instant = try Date("2026-12-27T01:30:00Z", strategy: .iso8601)
+        var bangkok = Calendar(identifier: .buddhist)
+        bangkok.timeZone = try #require(TimeZone(identifier: "Asia/Bangkok"))
+
+        #expect(ReminderTime(instant, calendar: bangkok) == ReminderTime(year: 2026, month: 12, day: 27, hour: 8, minute: 30))
+    }
+
+    /// The system reads the year of a trigger in the calendar of the phone: in the Buddhist or the Hebrew one a reminder for 2027 never rang,
+    /// and in the Japanese one it was for 4045. Who answers here is the system's own trigger.
+    @Test(arguments: [Calendar.Identifier.gregorian, .buddhist, .japanese, .hebrew, .persian, .islamicUmmAlQura])
+    func aReminderRingsOnItsDayInEveryCalendar(identifier: Calendar.Identifier) async throws {
+        let phone = Calendar(identifier: identifier)
+        let gregorian = Calendar(identifier: .gregorian)
+        let year = gregorian.component(.year, from: Date()) + 1
+        let time = ReminderTime(year: year, month: 3, day: 31, hour: 9)
+
+        await scheduler(on: phone).replaceAll(with: [reminder("oil", at: time)])
+
+        let request = try #require(gateway.pending.first, "taken for past")
+        let trigger = try #require(request.trigger as? UNCalendarNotificationTrigger)
+
+        #expect(nextDate(of: trigger, on: phone) == gregorian.date(from: DateComponents(year: year, month: 3, day: 31, hour: 9)))
+        // A calendar carries a time zone: with one in it, 9:00 would be the 9:00 of where it was scheduled.
+        #expect(trigger.dateComponents.calendar == nil)
+        #expect(trigger.dateComponents.timeZone == nil)
+    }
+
     @Test func timesCompareFromTheYearDownToTheMinute() {
         let times = [
             ReminderTime(year: 2026, month: 12, day: 31, hour: 23, minute: 59),
@@ -185,6 +214,19 @@ struct ReminderSchedulerTests {
 
     private func scheduler(limit: Int = 60) -> ReminderScheduler {
         ReminderScheduler(gateway: gateway, limit: limit, now: { [now] in now })
+    }
+
+    /// Now, on a phone with that calendar.
+    private func scheduler(on phone: Calendar) -> ReminderScheduler {
+        ReminderScheduler(gateway: gateway, calendar: { phone }, now: { ReminderTime(Date(), calendar: phone) })
+    }
+
+    /// When the system would ring it, on a phone with that calendar.
+    private func nextDate(of trigger: UNCalendarNotificationTrigger, on phone: Calendar) -> Date? {
+        var parts = trigger.dateComponents
+        parts.calendar = phone
+
+        return UNCalendarNotificationTrigger(dateMatching: parts, repeats: false).nextTriggerDate()
     }
 
     private func reminder(

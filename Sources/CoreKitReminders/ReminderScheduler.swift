@@ -37,6 +37,7 @@ public final class ReminderScheduler: ReminderScheduling {
     private let identifierPrefix: String
     private let limit: Int
     private let options: UNAuthorizationOptions
+    private let calendar: () -> Calendar
     private let now: () -> ReminderTime
     private var replacing: Task<Void, Never>?
 
@@ -64,12 +65,14 @@ public final class ReminderScheduler: ReminderScheduling {
         identifierPrefix: String = "corekit.reminder.",
         limit: Int = 60,
         options: UNAuthorizationOptions = [.alert, .sound],
+        calendar: @escaping () -> Calendar = { .current },
         now: @escaping () -> ReminderTime
     ) {
         self.gateway = gateway
         self.identifierPrefix = identifierPrefix
         self.limit = min(limit, Self.systemLimit)
         self.options = options
+        self.calendar = calendar
         self.now = now
     }
 
@@ -137,7 +140,7 @@ public final class ReminderScheduler: ReminderScheduling {
         content.userInfo = ReminderTap.userInfo(for: reminder)
 
         // No time zone in the components: the trigger follows the clock of wherever the phone is.
-        let trigger = UNCalendarNotificationTrigger(dateMatching: reminder.fireAt.dateComponents, repeats: false)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: reminder.fireAt.dateComponents(on: calendar()), repeats: false)
 
         return UNNotificationRequest(identifier: identifierPrefix + reminder.id, content: content, trigger: trigger)
     }
