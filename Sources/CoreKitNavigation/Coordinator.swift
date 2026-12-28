@@ -24,21 +24,24 @@ public final class Coordinator<D: NavigableDestination> {
 
     // A result handler lives while its screen is open: each slot drops the ones whose screen just closed.
     var path: [NavigationStep<D>] = [] {
-        didSet { forgetClosedHandlers() }
+        didSet { screensChanged() }
     }
 
     public internal(set) var sheetDestination: D? {
-        didSet { forgetClosedHandlers() }
+        didSet { screensChanged() }
     }
 
     public internal(set) var fullCoverDestination: D? {
-        didSet { forgetClosedHandlers() }
+        didSet { screensChanged() }
     }
 
     /// Offered every push (and every destination of `replaceAll`) before it lands on this stack.
     /// A container that shows some destinations elsewhere returns true to take one, and nothing
     /// is pushed: an iPad list/detail split puts the item beside its list, deep links included.
     @ObservationIgnored public var pushInterceptor: (@MainActor (D) -> Bool)?
+
+    /// Told each time a screen opens or closes here: a link the `Navigator` holds may be waiting for one of them to close.
+    @ObservationIgnored var onChange: (@MainActor () -> Void)?
 
     /// Who receives what a destination hands back with `finish(with:)`, by the destination it was opened as.
     @ObservationIgnored private var resultHandlers: [D: @MainActor (Any) -> Bool] = [:]
@@ -143,6 +146,11 @@ public final class Coordinator<D: NavigableDestination> {
         guard handler(result) else { return }
 
         close()
+    }
+
+    private func screensChanged() {
+        forgetClosedHandlers()
+        onChange?()
     }
 
     /// A handler lives while its destination is on screen; one closed in any way (swiped away, popped by back, a stack

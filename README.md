@@ -22,6 +22,7 @@ declaradas (Firebase, Mixpanel), mas só compila as dos módulos usados.
   `NavigationHost`, `RouteLink` (linha com o chevron nativo que passa pelas regras do coordinator),
   `Navigator` (a navegação inteira: a pilha de baixo e uma pilha por aba ou seção, criada sob demanda; `open` leva um
   destino ou uma URL à pilha certa, segura links até o app estar pronto) com `NavigationTab`,
+  `.holdsLinks(while:)` (o formulário com algo digitado segura o link que o fecharia, até fechar),
   `TabNavigation`/`TabNavigationRoot`, `ReloadNotifier`/`onReload`, `NavigationDiagnostics`.
 - `CoreKitAnalytics`: `Analytics.start(engines:policy:distributionProperty:)` (com os motores ligados, grava a
   propriedade de usuário `distribution`: `app_store`, `testflight` ou `xcode`, para tirar o sandbox do TestFlight da

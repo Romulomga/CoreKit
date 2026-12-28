@@ -53,5 +53,6 @@ public struct TabNavigationRoot<D: NavigableDestination, Content: View>: View {
         .animation(animateSelection ? .easeInOut(duration: 0.25) : nil, value: tabNavigation.selection)
         .environment(tabNavigation)
         .environment(navigator)
+        .environment(\.linkHolder, navigator)
     }
 }

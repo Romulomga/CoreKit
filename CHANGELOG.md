@@ -7,6 +7,11 @@
   `ReminderTime` é sempre o gregoriano, também em `ReminderTime(_:calendar:)`, de onde só o fuso conta, e o lembrete é agendado
   com o mesmo dia no calendário do aparelho. Quem já passava `ReminderTime` num calendário próprio por causa disso volta a
   passar o dia comum. Só do iOS: no Android, `LocalDateTime` é sempre ISO.
+- `CoreKitNavigation`: `.holdsLinks(while:)`, para um formulário com algo digitado. `Navigator.open` fecha a folha ou a tela
+  cheia que está aberta para mostrar o link, e o que foi digitado ia junto, sem pergunta. Com o modificador, o link que
+  fecharia o formulário espera no `heldLink` e abre quando ele fecha, salvo ou não; o que só empilha por cima abre na hora.
+  Convive com o `holdLinks(until:)`, a espera que é do app. Quem não usa não muda. Só do iOS: no Android o link abre por cima, e
+  o formulário continua na pilha.
 - `CoreKitReminders`: `ReminderTap(id:category:link:)` público, para o app testar o que faz com um toque. Gêmeo: o do
   CoreKit-Android já é uma `data class`.
 
