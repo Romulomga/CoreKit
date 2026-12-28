@@ -113,6 +113,13 @@ public struct ReminderTap: Sendable, Hashable {
     public let category: String
     public let link: URL?
 
+    /// For the app's tests: only the system makes the response the other one reads.
+    public init(id: String, category: String, link: URL? = nil) {
+        self.id = id
+        self.category = category
+        self.link = link
+    }
+
     /// `nil` when the notification isn't one of the scheduler's.
     public init?(_ response: UNNotificationResponse) {
         self.init(userInfo: response.notification.request.content.userInfo)
@@ -121,9 +128,7 @@ public struct ReminderTap: Sendable, Hashable {
     init?(userInfo: [AnyHashable: Any]) {
         guard let id = userInfo[Key.id] as? String, let category = userInfo[Key.category] as? String else { return nil }
 
-        self.id = id
-        self.category = category
-        link = (userInfo[Key.link] as? String).flatMap(URL.init(string:))
+        self.init(id: id, category: category, link: (userInfo[Key.link] as? String).flatMap(URL.init(string:)))
     }
 
     static func userInfo(for reminder: Reminder) -> [AnyHashable: Any] {

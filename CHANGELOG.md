@@ -7,6 +7,8 @@
   `ReminderTime` é sempre o gregoriano, também em `ReminderTime(_:calendar:)`, de onde só o fuso conta, e o lembrete é agendado
   com o mesmo dia no calendário do aparelho. Quem já passava `ReminderTime` num calendário próprio por causa disso volta a
   passar o dia comum. Só do iOS: no Android, `LocalDateTime` é sempre ISO.
+- `CoreKitReminders`: `ReminderTap(id:category:link:)` público, para o app testar o que faz com um toque. Gêmeo: o do
+  CoreKit-Android já é uma `data class`.
 
 ## 0.1.32 - 2026-12-28
 

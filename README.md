@@ -68,7 +68,7 @@ declaradas (Firebase, Mixpanel), mas só compila as dos módulos usados.
 - `CoreKitReminders`: notificações locais a partir de uma lista só: o app entrega todo lembrete que quer
   (`ReminderScheduler.replaceAll(with:)`), e nada do antigo sobra. Agenda os 60 mais próximos (o sistema guarda 64 e
   descarta o resto calado), em hora de parede (`ReminderTime`, com o dia no calendário gregoriano seja qual for o do
-  aparelho); `ReminderPermission` e `ReminderTap` (o que a pessoa tocou).
+  aparelho); `ReminderPermission` e `ReminderTap` (o que a pessoa tocou, que o app também monta nos testes dele).
 - `CoreKitTesting`: `RecordingAnalyticsClient`, `RecordingReminderScheduler`, `FakeStoreGateway`, `FakeEntitlementMemory`, `eventually` (espera,
   sem travar o main actor, o que chega à ViewModel por um fluxo; o prazo conta voltas do main actor, não o relógio,
   para não estourar quando as suítes rodam em paralelo), `waitUntil` (espera e falha no lugar quando não chega) e
