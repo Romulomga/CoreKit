@@ -1,4 +1,6 @@
 @_exported import CoreKitAnalytics
+
+#if Mixpanel
 internal import Mixpanel
 import StoreKit
 
@@ -134,3 +136,16 @@ struct MixpanelAnalyticsClient: AnalyticsClient {
         }
     }
 }
+#else
+extension AnalyticsEngine {
+    /// What an app that forgot the trait sees. Without this, the error would only say that `mixpanel` doesn't exist.
+    @available(*, unavailable, message: "Turn on CoreKit's Mixpanel trait: `traits: [Mixpanel]` in its package, in the project.yml.")
+    public static func mixpanel(
+        token: String?,
+        flushInterval: Double = 60,
+        screenEvent: MixpanelScreenEvent = .standard
+    ) -> AnalyticsEngine {
+        fatalError("Unavailable without the Mixpanel trait")
+    }
+}
+#endif

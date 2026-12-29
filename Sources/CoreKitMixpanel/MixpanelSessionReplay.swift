@@ -1,6 +1,9 @@
+import SwiftUI
+
+#if Mixpanel
 internal import Mixpanel
 internal import MixpanelSessionReplay
-import SwiftUI
+#endif
 
 /// The Mixpanel engine and its session recorder, built together by `AnalyticsEngine.mixpanelWithReplay`.
 public struct MixpanelReplaySetup {
@@ -10,6 +13,7 @@ public struct MixpanelReplaySetup {
     public let recorder: any SessionRecorder
 }
 
+#if Mixpanel
 extension AnalyticsEngine {
     /// `mixpanel(token:)` with Mixpanel's session recording: the same engine and a `SessionRecorder` the app calls in
     /// the stretch it wants to watch. The recording follows the same policy and the same switch (off, nothing records;
@@ -165,3 +169,26 @@ func applyUserID(
         reset(handOver)
     }
 }
+#else
+extension AnalyticsEngine {
+    /// What an app that forgot the trait sees, like the one of `mixpanel(token:)`.
+    @available(*, unavailable, message: "Turn on CoreKit's Mixpanel trait: `traits: [Mixpanel]` in its package, in the project.yml.")
+    public static func mixpanelWithReplay(
+        token: String?,
+        flushInterval: Double = 60,
+        screenEvent: MixpanelScreenEvent = .standard,
+        replayOverMobileData: Bool = false,
+        maskAllText: Bool = true
+    ) -> MixpanelReplaySetup {
+        fatalError("Unavailable without the Mixpanel trait")
+    }
+}
+
+extension View {
+    /// What an app that forgot the trait sees. Never a silent copy of the view: what it hides is the person's data.
+    @available(*, unavailable, message: "Turn on CoreKit's Mixpanel trait: `traits: [Mixpanel]` in its package, in the project.yml.")
+    public func sessionReplaySensitive() -> some View {
+        self
+    }
+}
+#endif

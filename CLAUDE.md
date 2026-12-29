@@ -26,7 +26,10 @@ on DSKit.
     setup entry point that starts the engines the app passes.
   - `CoreKitFirebase` (Firebase Analytics + Crashlytics) and `CoreKitMixpanel`: one module per engine, so an app
     compiles only the SDK it uses. The app imports the engine, passes its keys, and the module does the setup; more
-    than one engine can run at once.
+    than one engine can run at once. Since 0.2.0 (owner, 2026-12-29) each SDK hangs on a trait that is off by default
+    (`Firebase`, `Mixpanel`), so an app doesn't even download the one it doesn't use. A new outside package gets a trait
+    of its own (`ManifestTests`), its code goes inside `#if`, and its public entry points keep an unavailable twin whose
+    message names the trait.
   - `CoreKitStore`: StoreKit 2 Pro store, twin of CoreKit-Android's `ProStore`.
   - `CoreKitReview`: when to ask for a review (`ReviewGate`); WHEN in the journey stays in the app.
   - `CoreKitPersistence`: opening the SwiftData store as healthy or degraded, never deleting or replacing the file.
@@ -73,7 +76,10 @@ recovery screen, and the engine keys (`GoogleService-Info.plist`, Mixpanel token
 ## Verify
 
 ```sh
-xcodebuild -scheme CoreKit-Package -destination 'platform=iOS Simulator,name=iPhone 17' test
+COREKIT_ALL_TRAITS=1 xcodebuild -scheme CoreKit-Package -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
+
+Without the variable the traits are off, the Firebase and Mixpanel tests don't exist, and two tests fail to say so. Before a
+tag, resolve a small project against the commit too: with no trait, neither SDK may be downloaded.
 
 Release: update `CHANGELOG.md`, commit, tag `x.y.z`, push the tag.

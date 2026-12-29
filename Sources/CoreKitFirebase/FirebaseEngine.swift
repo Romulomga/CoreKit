@@ -1,8 +1,11 @@
 @_exported import CoreKitAnalytics
+import Foundation
+
+#if Firebase
 internal import FirebaseAnalytics
 internal import FirebaseCore
 internal import FirebaseCrashlytics
-import Foundation
+#endif
 
 /// Which `GoogleService-Info.plist` sets Firebase up.
 public enum FirebasePlist: Sendable {
@@ -13,6 +16,17 @@ public enum FirebasePlist: Sendable {
     case file(URL)
 }
 
+extension FirebasePlist {
+    /// `.bundled` looks in `bundle`: the main bundle at launch.
+    func url(in bundle: Bundle) -> URL? {
+        switch self {
+        case .bundled: bundle.url(forResource: "GoogleService-Info", withExtension: "plist")
+        case .file(let url): url
+        }
+    }
+}
+
+#if Firebase
 extension AnalyticsEngine {
     /// Firebase Analytics + Crashlytics, without the advertising id: the module links
     /// `FirebaseAnalyticsCore`, so there is no ATT prompt. (`FirebaseAnalytics`, the product, brings
@@ -80,13 +94,12 @@ enum FirebaseSetup {
         return true
     }
 }
-
-extension FirebasePlist {
-    /// `.bundled` looks in `bundle`: the main bundle at launch.
-    func url(in bundle: Bundle) -> URL? {
-        switch self {
-        case .bundled: bundle.url(forResource: "GoogleService-Info", withExtension: "plist")
-        case .file(let url): url
-        }
+#else
+extension AnalyticsEngine {
+    /// What an app that forgot the trait sees. Without this, the error would only say that `firebase` doesn't exist.
+    @available(*, unavailable, message: "Turn on CoreKit's Firebase trait: `traits: [Firebase]` in its package, in the project.yml.")
+    public static func firebase(options plist: FirebasePlist = .bundled) -> AnalyticsEngine {
+        fatalError("Unavailable without the Firebase trait")
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if Firebase
 @testable import CoreKitAnalytics
 @testable import CoreKitFirebase
 import FirebaseCore
@@ -111,3 +112,4 @@ struct FirebaseSetupTests {
         return try #require(Bundle(url: url))
     }
 }
+#endif

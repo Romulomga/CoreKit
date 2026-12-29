@@ -1,10 +1,14 @@
-// swift-tools-version: 6.0
+// swift-tools-version: 6.1
 
 import PackageDescription
 
 // One package, one library per concern: an app links only the products it imports, and only
-// those get compiled. SwiftPM still downloads every dependency declared here (Firebase,
-// Mixpanel) for any app that resolves the package, but never builds one the app doesn't use.
+// those get compiled. SwiftPM would still download every package declared here for any app that
+// resolves this one, so each SDK hangs on a trait that is off by default: the app turns on the
+// ones it uses (`traits: [Firebase]` in its project.yml) and never downloads the others.
+
+// The tests here need every trait, and `xcodebuild` has no option for that.
+let turnsEveryTraitOn = Context.environment["COREKIT_ALL_TRAITS"] != nil
 
 let package = Package(
     name: "CoreKit",
@@ -30,6 +34,11 @@ let package = Package(
         .library(name: "CoreKitTesting", targets: ["CoreKitTesting"]),
         .library(name: "CoreKitArchitecture", targets: ["CoreKitArchitecture"]),
     ],
+    traits: [
+        .trait(name: "Firebase", description: "Firebase Analytics and Crashlytics, for CoreKitFirebase"),
+        .trait(name: "Mixpanel", description: "Mixpanel and its session replay, for CoreKitMixpanel"),
+        .default(enabledTraits: turnsEveryTraitOn ? ["Firebase", "Mixpanel"] : []),
+    ],
     dependencies: [
         .package(url: "https://github.com/firebase/firebase-ios-sdk", from: "12.15.0"),
         .package(url: "https://github.com/mixpanel/mixpanel-swift", from: "7.2.0"),
@@ -44,16 +53,16 @@ let package = Package(
             dependencies: [
                 "CoreKitAnalytics",
                 // The same module as `FirebaseAnalytics`, without what reads the advertising id.
-                .product(name: "FirebaseAnalyticsCore", package: "firebase-ios-sdk"),
-                .product(name: "FirebaseCrashlytics", package: "firebase-ios-sdk"),
+                .product(name: "FirebaseAnalyticsCore", package: "firebase-ios-sdk", condition: .when(traits: ["Firebase"])),
+                .product(name: "FirebaseCrashlytics", package: "firebase-ios-sdk", condition: .when(traits: ["Firebase"])),
             ]
         ),
         .target(
             name: "CoreKitMixpanel",
             dependencies: [
                 "CoreKitAnalytics",
-                .product(name: "Mixpanel", package: "mixpanel-swift"),
-                .product(name: "MixpanelSessionReplay", package: "mixpanel-ios-session-replay-package"),
+                .product(name: "Mixpanel", package: "mixpanel-swift", condition: .when(traits: ["Mixpanel"])),
+                .product(name: "MixpanelSessionReplay", package: "mixpanel-ios-session-replay-package", condition: .when(traits: ["Mixpanel"])),
             ]
         ),
         .target(name: "CoreKitStore"),
@@ -75,7 +84,7 @@ let package = Package(
             dependencies: [
                 "CoreKitFirebase",
                 "CoreKitAnalytics",
-                .product(name: "FirebaseCore", package: "firebase-ios-sdk"),
+                .product(name: "FirebaseCore", package: "firebase-ios-sdk", condition: .when(traits: ["Firebase"])),
             ]
         ),
         .testTarget(
@@ -83,7 +92,7 @@ let package = Package(
             dependencies: [
                 "CoreKitMixpanel",
                 "CoreKitAnalytics",
-                .product(name: "MixpanelSessionReplay", package: "mixpanel-ios-session-replay-package"),
+                .product(name: "MixpanelSessionReplay", package: "mixpanel-ios-session-replay-package", condition: .when(traits: ["Mixpanel"])),
             ]
         ),
         .testTarget(name: "CoreKitStoreTests", dependencies: ["CoreKitStore", "CoreKitTesting"]),

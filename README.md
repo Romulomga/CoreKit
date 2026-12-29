@@ -7,8 +7,9 @@ divergido. Gêmeo por conceito do [CoreKit-Android](https://github.com/Romulomga
 
 ## Módulos
 
-Cada módulo é uma biblioteca do pacote, e o app só compila as que importa. O SwiftPM baixa todas as dependências
-declaradas (Firebase, Mixpanel), mas só compila as dos módulos usados.
+Cada módulo é uma biblioteca do pacote, e o app só compila as que importa. Os SDKs de fora são partes opcionais
+(*traits*), desligadas por padrão: `Firebase`, para o `CoreKitFirebase`, e `Mixpanel`, para o `CoreKitMixpanel`. O app liga
+as que usa, e as outras nem são baixadas.
 
 - `CoreKit`: `onFirstAppear` (também assíncrono: a carga inicial da tela roda uma vez por entrada na pilha, e de
   novo só se foi cancelada), `AsyncStream.map`, `SingleFlight`/`KeyedSingleFlight` (a ação que grava, envia ou
@@ -34,8 +35,8 @@ declaradas (Firebase, Mixpanel), mas só compila as dos módulos usados.
   `SessionRecorder` e `NoopSessionRecorder` (gravação de sessão; o motor que grava é o do Mixpanel).
 - `CoreKitFirebase`: motor `.firebase(options:)`, Analytics + Crashlytics sem IDFA (`FirebaseAnalyticsCore`; a medição de
   conversão do Google Ads também fica de fora, e o app que anuncia lá acrescenta o pacote dela). Não configura o Firebase de novo
-  se o app já configurou.
-- `CoreKitMixpanel`: motor `.mixpanel(token:)` (gêmeo do módulo `mixpanel` do CoreKit-Android).
+  se o app já configurou. Pede o trait `Firebase`.
+- `CoreKitMixpanel`: motor `.mixpanel(token:)` (gêmeo do módulo `mixpanel` do CoreKit-Android). Pede o trait `Mixpanel`.
   Gravação de sessão (0.1.29): `.mixpanelWithReplay(token:replayOverMobileData:maskAllText:)` devolve o motor e um
   `SessionRecorder` (`start()`/`stop()`) que o app chama só no trecho que quer assistir. Nunca grava sozinho, segue a
   política, a chave do usuário (desligada, nada grava; desligar no meio para; religar espera o próximo `start()`) e a
@@ -89,10 +90,14 @@ para o estado da tela com `stateInScreen`), `eventually`, `waitUntil` e `holdsTh
 
 ```yaml
 # project.yml (XcodeGen)
+options:
+  minimumXcodeGenVersion: 2.46.0   # o primeiro que conhece `traits`: um mais antigo passa pela linha sem avisar
+
 packages:
   CoreKit:
     url: https://github.com/Romulomga/CoreKit
-    minorVersion: 0.1.0
+    minorVersion: 0.2.0
+    traits: [Firebase]   # o que o app usa: Firebase, Mixpanel ou os dois; sem a linha, nenhum é baixado
 
 targets:
   App:
@@ -102,6 +107,9 @@ targets:
       - package: CoreKit
         product: CoreKitFirebase
 ```
+
+Quem usa o `CoreKitFirebase` ou o `CoreKitMixpanel` sem ligar o trait não compila, e o erro diz o que ligar. Num
+`Package.swift`, é o argumento `traits: ["Firebase"]` do `.package(url:from:traits:)`.
 
 ```swift
 Analytics.setCollectionEnabled(settings.analyticsEnabled)   // a escolha salva do usuário, antes do start
@@ -126,7 +134,11 @@ Crashlytics.
 ## Verificar
 
 ```sh
-xcodebuild -scheme CoreKit-Package -destination 'platform=iOS Simulator,name=iPhone 17' test
+COREKIT_ALL_TRAITS=1 xcodebuild -scheme CoreKit-Package -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
+
+A variável liga os dois traits, porque o `xcodebuild` não tem opção para isso. Sem ela, os testes do Firebase e do Mixpanel
+nem são compilados, e dois testes falham para avisar. No Xcode aberto neste pacote, o código das duas partes aparece
+desligado.
 
 Licença MIT.

@@ -1,3 +1,4 @@
+#if Mixpanel
 @testable import CoreKitAnalytics
 import MixpanelSessionReplay
 import os
@@ -177,3 +178,4 @@ struct MixpanelSessionReplayTests {
         #expect(autoMaskedViews(maskAllText: false) == [.image, .web, .map])
     }
 }
+#endif

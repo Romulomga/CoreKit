@@ -1,3 +1,4 @@
+#if Firebase
 import CoreKitAnalytics
 internal import FirebaseAnalytics
 internal import FirebaseCrashlytics
@@ -104,3 +105,4 @@ struct FirebaseAnalyticsClient: AnalyticsClient {
         }
     }
 }
+#endif

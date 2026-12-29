@@ -1,3 +1,4 @@
+#if Firebase
 @testable import CoreKitFirebase
 import Testing
 
@@ -86,3 +87,4 @@ struct FirebaseParametersTests {
         #expect(!parameters.keys.contains("transaction_id"))
     }
 }
+#endif

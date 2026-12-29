@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0 - 2026-12-29
+
+O Firebase e o Mixpanel são opcionais, desligados por padrão (decisão do dono, 29/12). Até aqui, todo app baixava os dois,
+mesmo sem usar: o SwiftPM baixa tudo o que o pacote declara e só escolhe na hora de compilar. Agora cada SDK é um *trait*, e o
+que está desligado nem é baixado.
+
+- **Para subir da 0.1:** quem usa o `CoreKitFirebase` acrescenta `traits: [Firebase]` ao CoreKit no `project.yml`; quem usa o
+  `CoreKitMixpanel`, `traits: [Mixpanel]`. Quem não usa nenhum dos dois só troca a versão. No código do app nada muda. Quem
+  esquecer a linha não compila, e o erro diz o que ligar.
+- Pede as ferramentas do Swift 6.1 e, no `project.yml`, o XcodeGen 2.46. Conferido no Xcode 27.
+- Um pacote que só usa o `CoreKitArchitecture`, como o das regras de arquitetura de cada app, deixa de baixar os SDKs.
+- Os testes daqui rodam com `COREKIT_ALL_TRAITS=1`, que liga os dois. Um SDK novo ganha o trait dele (`ManifestTests`).
+- Só do iOS: no CoreKit-Android, cada módulo do Gradle já traz só o que é dele.
+
 ## 0.1.33 - 2026-12-28
 
 - `CoreKitReminders`: um lembrete tocava no dia errado, ou nunca, num aparelho com outro calendário. O sistema lê o ano no
