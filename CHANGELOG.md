@@ -9,6 +9,9 @@ que está desligado nem é baixado.
 - **Para subir da 0.1:** quem usa o `CoreKitFirebase` acrescenta `traits: [Firebase]` ao CoreKit no `project.yml`; quem usa o
   `CoreKitMixpanel`, `traits: [Mixpanel]`. Quem não usa nenhum dos dois só troca a versão. No código do app nada muda. Quem
   esquecer a linha não compila, e o erro diz o que ligar.
+- **Com um `Package.resolved` da 0.1, são dois passos:** primeiro só a versão, e resolva; depois o `traits`, e resolva de novo. De
+  uma vez, o Xcode lê a versão que está travada, que não tem traits, e para com "declares no traits". O SDK sai da lista no
+  primeiro passo e volta no segundo, na versão mais nova da faixa: confira no fim se ela mudou.
 - Pede as ferramentas do Swift 6.1 e, no `project.yml`, o XcodeGen 2.46. Conferido no Xcode 27.
 - Um pacote que só usa o `CoreKitArchitecture`, como o das regras de arquitetura de cada app, deixa de baixar os SDKs.
 - Os testes daqui rodam com `COREKIT_ALL_TRAITS=1`, que liga os dois. Um SDK novo ganha o trait dele (`ManifestTests`).
