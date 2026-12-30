@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 - 2026-12-29
+
+- `CoreKitPersistence`: `PersistentStore.open` ignorava o `cloudKitDatabase` com `.inMemory`. Num app com o entitlement do iCloud, o
+  banco em memória dos testes e das prévias tentava sincronizar pelo CloudKit mesmo com `.none`, e o app caía ao abrir. Agora a
+  escolha vale para os três lugares. Quem não passa o parâmetro não muda: continua o `.automatic` do SwiftData. **App que liga o
+  iCloud só para guardar arquivos precisa passar `.none`**, senão o SwiftData sincroniza o banco inteiro sozinho. Só do iOS: o Room
+  não sincroniza.
+
 ## 0.2.0 - 2026-12-29
 
 O Firebase e o Mixpanel são opcionais, desligados por padrão (decisão do dono, 29/12). Até aqui, todo app baixava os dois,

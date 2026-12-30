@@ -188,4 +188,17 @@ final class PersistentStoreTests {
         #expect(named.cloudKitContainerIdentifier == "iCloud.example.notes")
         #expect(off.cloudKitContainerIdentifier == nil)
     }
+
+    /// A store in memory follows the choice too: ignoring it left an app with the iCloud entitlement syncing its test store,
+    /// and crashing, although it had asked for no sync.
+    @Test func theChoiceOfCloudKitSyncReachesAStoreInMemory() {
+        let schema = Schema(versionedSchema: NotesSchemaV1.self)
+
+        let named = PersistentStore.configuration(for: .inMemory, schema: schema, cloudKitDatabase: .private("iCloud.example.notes"))
+        let off = PersistentStore.configuration(for: .inMemory, schema: schema, cloudKitDatabase: .none)
+
+        #expect(named.cloudKitContainerIdentifier == "iCloud.example.notes")
+        #expect(off.cloudKitContainerIdentifier == nil)
+        #expect(named.isStoredInMemoryOnly && off.isStoredInMemoryOnly)
+    }
 }

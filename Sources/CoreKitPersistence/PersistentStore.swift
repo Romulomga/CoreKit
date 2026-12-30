@@ -55,7 +55,8 @@ public enum PersistentStore {
     ///     resolved (an app group gone missing) is a degraded store, not a crash.
     ///   - cloudKitDatabase: whether the store syncs through CloudKit. `.automatic` (SwiftData's own
     ///     default) syncs when the app has the iCloud entitlement; `.none` never does; `.private(_:)`
-    ///     names the container.
+    ///     names the container. An app that has the entitlement only to keep files in iCloud has to pass `.none`,
+    ///     or SwiftData syncs its whole database. In memory too.
     ///   - forceDegraded: returns `.degraded` without building a container or resolving the location. The
     ///     recovery screen only shows in a rare state of the device; without a way to force it, it would be UI
     ///     nobody ever saw run. The app maps its own debug launch argument here.
@@ -123,7 +124,7 @@ public enum PersistentStore {
         case .file(let url):
             ModelConfiguration(schema: schema, url: url, cloudKitDatabase: cloudKitDatabase)
         case .inMemory:
-            ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+            ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: cloudKitDatabase)
         }
     }
 
