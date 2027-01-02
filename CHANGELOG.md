@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2 - 2027-01-01
+
+- `CoreKitStore`: `ProStore.restorePurchases()` diz como a restauração acabou (`RestoreResult`): a loja confirmou, a pessoa fechou
+  o pedido de conta ou a loja não respondeu. Com o `restore()`, que só diz sim ou não, quem desistia lia "confira a internet". O
+  `restore()` continua igual. Quem tem um `StoreGateway` próprio lança `StoreSyncCancelled` no `sync()` para dizer que a pessoa
+  desistiu. Só do iOS: no Android a Play não pede conta aqui.
+
 ## 0.2.1 - 2026-12-29
 
 - `CoreKitPersistence`: `PersistentStore.open` ignorava o `cloudKitDatabase` com `.inMemory`. Num app com o entitlement do iCloud, o

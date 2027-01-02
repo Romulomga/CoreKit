@@ -43,7 +43,7 @@ as que usa, e as outras nem são baixadas.
   identidade do Mixpanel. `maskAllText: false` mostra o texto fixo da tela; o dado da pessoa leva
   `.sessionReplaySensitive()`, para o app nunca importar o SDK. Mixpanel Swift 7 e o pacote de replay 2.x.
 - `CoreKitStore`: `ProStore` (StoreKit 2) com `EntitlementState` (`unknown`/`free`/`pro`), o último direito
-  confirmado guardado em `EntitlementMemory`, catálogo com falha parcial, `restore` que diz se a loja confirmou.
+  confirmado guardado em `EntitlementMemory`, catálogo com falha parcial, `restorePurchases` que diz se a loja confirmou, se a pessoa desistiu ou se a loja não respondeu.
 - `CoreKitReview`: `ReviewGate` (uma vez por versão, intervalo opcional) e `reviewRequest(for:gate:)`.
 - `CoreKitPersistence`: `PersistentStore.open` devolve `.healthy` ou `.degraded`, nunca derruba o launch e nunca
   apaga o arquivo; `locationIsReachable` para o "Verificar de novo".

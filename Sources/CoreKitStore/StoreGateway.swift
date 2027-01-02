@@ -28,7 +28,8 @@ public protocol StoreGateway {
     /// Tells StoreKit the content was delivered. An unfinished transaction is delivered again on every launch.
     func finish(_ transaction: StoreTransaction) async
 
-    /// `AppStore.sync()`: asks the App Store for the account's purchases (it may ask the user to sign in).
+    /// `AppStore.sync()`: asks the App Store for the account's purchases (it may ask the user to sign in). Throws
+    /// `StoreSyncCancelled` when the user closed that prompt, and any other error when the App Store couldn't answer.
     func sync() async throws
 
     /// `Transaction.updates`: renewals, refunds, approved Ask to Buy, purchases made on another device or outside the
@@ -40,6 +41,11 @@ extension StoreGateway {
     public func purchase(_ product: ProProduct, appAccountToken: UUID?) async throws -> StorePurchaseResult {
         try await purchase(product)
     }
+}
+
+/// The user closed the sign-in prompt of `StoreGateway.sync()`: nothing failed.
+public struct StoreSyncCancelled: Error {
+    public init() {}
 }
 
 /// How the purchase sheet ended, as StoreKit says it.

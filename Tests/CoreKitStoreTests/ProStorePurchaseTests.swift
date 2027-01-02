@@ -90,6 +90,27 @@ struct ProStorePurchaseTests {
         #expect(store.state == .pro)
     }
 
+    /// Who closed the sign-in prompt was told to check the internet.
+    @Test func restoreTellsGivingUpFromAnAppStoreThatDidNotAnswer() async {
+        let store = await startedStore()
+
+        #expect(await store.restorePurchases() == .confirmed)
+
+        gateway.syncError = StoreDown()
+
+        #expect(await store.restorePurchases() == .unconfirmed)
+
+        gateway.syncError = StoreSyncCancelled()
+
+        #expect(await store.restorePurchases() == .cancelled)
+        #expect(await store.restore() == false, "the old answer doesn't change")
+
+        gateway.history = [transaction(Plans.lifetime)]
+
+        #expect(await store.restorePurchases() == .confirmed, "the right was there all along")
+        #expect(store.state == .pro)
+    }
+
     /// An app with accounts ties the purchase to the user, so its server knows whose it was.
     @Test func theAccountTokenReachesThePurchase() async {
         let store = await startedStore()

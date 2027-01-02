@@ -26,7 +26,7 @@ public final class FakeStoreGateway: StoreGateway {
     /// Thrown by the next purchase instead of `nextPurchase`.
     public var purchaseError: (any Error)?
 
-    /// Thrown by `sync()`: the App Store couldn't be reached.
+    /// Thrown by `sync()`: the App Store couldn't be reached or, with `StoreSyncCancelled`, the user closed the sign-in.
     public var syncError: (any Error)?
 
     /// Runs after `currentEntitlements` read its answer and before it returns it: the place to suspend for a slow

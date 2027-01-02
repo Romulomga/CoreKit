@@ -246,22 +246,31 @@ public final class ProStore: Entitlement {
         }
     }
 
-    /// `AppStore.sync()` and a fresh look at the right.
+    /// `restorePurchases()` for an app that says the same for a cancelled sign-in and for an App Store that didn't
+    /// answer.
     ///
     /// - Returns: `false` when the App Store couldn't confirm (offline, sign-in cancelled) and the user isn't Pro:
     ///   then "nothing to restore" would be a lie to someone who bought on another device.
     public func restore() async -> Bool {
-        var synced = true
+        await restorePurchases() == .confirmed
+    }
+
+    /// `AppStore.sync()` and a fresh look at the right, telling the user who gave up from the App Store that didn't
+    /// answer. Only on iOS: Google Play asks for no sign-in here.
+    public func restorePurchases() async -> RestoreResult {
+        var result = RestoreResult.confirmed
 
         do {
             try await gateway.sync()
+        } catch is StoreSyncCancelled {
+            result = .cancelled
         } catch {
-            synced = false
+            result = .unconfirmed
         }
 
         await refresh()
 
-        return synced || isPro
+        return isPro ? .confirmed : result
     }
 
     // MARK: - Resolution

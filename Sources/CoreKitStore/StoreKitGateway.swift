@@ -80,7 +80,11 @@ public struct StoreKitGateway: StoreGateway {
     }
 
     public func sync() async throws {
-        try await AppStore.sync()
+        do {
+            try await AppStore.sync()
+        } catch StoreKitError.userCancelled {
+            throw StoreSyncCancelled()
+        }
     }
 
     public func transactionUpdates() -> AsyncStream<StoreTransaction> {

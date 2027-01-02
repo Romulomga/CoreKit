@@ -274,6 +274,19 @@ public enum PurchaseResult: Sendable, Hashable {
     case failed
 }
 
+/// How `ProStore.restorePurchases()` ended.
+public enum RestoreResult: Sendable, Hashable {
+    /// The App Store answered, or the user is Pro anyway: `state` says which, and "nothing to restore" is true when it
+    /// isn't Pro.
+    case confirmed
+
+    /// The user closed the sign-in prompt: nothing to say, as with a cancelled purchase.
+    case cancelled
+
+    /// The App Store couldn't answer: "nothing to restore" would be a lie to someone who bought on another device.
+    case unconfirmed
+}
+
 /// How a purchase attempt ended. Purchase analytics belong to the app, on top of this.
 public struct PurchaseOutcome: Sendable {
     public let result: PurchaseResult
